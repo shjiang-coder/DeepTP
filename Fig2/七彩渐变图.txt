@@ -1,0 +1,109 @@
+# ------------------------------------------------------------------------------
+# 31个模型评估 - MCC 均匀七彩渐变条形图及高清导出脚本
+# 改动：使用7色光谱锚点，scale_fill_gradientn自动均匀插值适配31个模型
+# ------------------------------------------------------------------------------
+# 1. 加载必要库
+library(ggplot2)
+library(dplyr)
+
+# 2. 构建数据（31个模型及其对应MCC数值）
+df <- data.frame(
+  Model = c(
+    "DeepTp", "DPC_SVM", "CKSAAP_SVM", "AAC+DPC_SVM", "CKSAAP_RF", 
+    "XGBoost", "DPC_RF", "CTD_RF", "AAC+DPC_RF", "CTD_SVM", 
+    "AAC_RF", "AAC_SVM", "RandomForest", "PAAC_RF", "APAAC_RF", 
+    "ToxPLTC", "LogisticRegression", "APAAC_SVM", "toxinpred2", "SVM", 
+    "toxinpred3", "ESM2_t12_SVM", "PAAC_SVM", "PhysChem_RF", "GAAC_RF", 
+    "GAAC_SVM", "amp_evograd_avg", "QSOrder_RF", "PhysChem_SVM", "QSOrder_SVM", 
+    "AMPlify"
+  ),
+  MCC = c(
+    0.9338, 0.9164, 0.9157, 0.8999, 0.8869, 
+    0.8846, 0.8819, 0.8760, 0.8758, 0.8612, 
+    0.8538, 0.8481, 0.8475, 0.8475, 0.8442, 
+    0.8181, 0.7824, 0.7655, 0.7606, 0.7545, 
+    0.7243, 0.7223, 0.6853, 0.5920, 0.5879, 
+    0.4688, 0.4491, 0.4226, 0.3403, 0.2158, 
+    0.0035
+  )
+)
+
+# 3. 排序并计算“均匀排名序号（Rank）”
+df <- df %>%
+  arrange(MCC) %>%
+  mutate(
+    Model = factor(Model, levels = Model),
+    Rank = row_number() # 1 ~ 31，均匀递增
+  )
+
+# ===================== 【核心修改：七彩光谱锚点】 =====================
+# 标准彩虹7色：紫 → 蓝 → 青 → 绿 → 黄 → 橙 → 红
+rainbow_7 <- c(
+  "#6A0DAD",   # 紫 (Rank 1，最低MCC)
+  "#0047AB",   # 蓝
+  "#00CED1",   # 青色
+  "#32CD32",   # 绿
+  "#FFD700",   # 金黄
+  "#FF8C00",   # 橙色
+  "#DC143C"    # 大红 (Rank31，最高MCC DeepTp)
+)
+# ======================================================================
+
+# 5. 绘图对象构建
+p <- ggplot(df, aes(x = Model, y = MCC, fill = Rank)) +
+  geom_bar(stat = "identity", color = "black", width = 0.75, linewidth = 0.45) +
+  scale_fill_gradientn(
+    colors = rainbow_7,
+    limits = c(1,31),   # 固定范围强制在1~31之间插值，31个模型均匀分布七彩
+    guide = "none"
+  ) +
+  geom_text(
+    aes(label = sprintf("%.4f", MCC)),
+    hjust = -0.15,
+    size = 3.3,
+    fontface = "bold",
+    color = "black"
+  ) +
+  coord_flip() +
+  scale_y_continuous(
+    limits = c(0, 1.12),
+    breaks = seq(0, 1.0, by = 0.2),
+    expand = c(0, 0)
+  ) +
+  labs(
+    title = "MCC (马修斯相关系数)",
+    x = NULL,
+    y = "MCC Score"
+  ) +
+  theme_classic(base_size = 12) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15, hjust = 0, margin = margin(b = 12)),
+    axis.text.y = element_text(face = "bold", color = "black", size = 9.5),
+    axis.text.x = element_text(color = "black", size = 10),
+    axis.title.x = element_text(face = "bold", size = 11, margin = margin(t = 10)),
+    panel.grid.major.x = element_line(color = "grey82", linetype = "dashed", linewidth = 0.4),
+    axis.line.y = element_line(color = "black", linewidth = 0.6),
+    axis.line.x = element_line(color = "black", linewidth = 0.6),
+    axis.ticks.y = element_line(color = "black", linewidth = 0.5),
+    axis.ticks.x = element_line(color = "black", linewidth = 0.5),
+    plot.margin = margin(t = 20, r = 25, b = 20, l = 15)
+  )
+
+# 6. 保存为 PDF 矢量图（使用 cairo_pdf 确保中文字体嵌入与高清渲染）
+ggsave(
+  filename = "MCC_Comparison_Barplot.pdf",
+  plot = p,
+  width = 7.5,
+  height = 11,
+  units = "in",
+  device = cairo_pdf
+)
+# 7. 保存为 300 DPI 高分辨率 PNG 图像
+ggsave(
+  filename = "MCC_Comparison_Barplot.png",
+  plot = p,
+  width = 7.5,
+  height = 11,
+  units = "in",
+  dpi = 300
+)

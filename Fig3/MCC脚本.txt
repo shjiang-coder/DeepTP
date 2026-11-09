@@ -1,0 +1,112 @@
+# ==============================================================================
+# 31个模型 MCC 表现对比横向柱状图 (Nature期刊排版规范 / 均质彩虹渐变色谱)
+# ==============================================================================
+
+# 1. 加载依赖包
+if (!require("pacman")) install.packages("pacman")
+pacman::p_load(ggplot2, dplyr, readr, scales)
+
+# 2. 读取并处理数据
+file_path <- "C:/Users/Administrator/Downloads/mcc_31models_final.csv"
+data <- read_csv(file_path, show_col_types = FALSE)
+
+# 核心处理：按 MCC 升序排列（以便 coord_flip 后最高分在最上方），并用行号作为均匀色阶映射
+plot_data <- data %>%
+  arrange(MCC) %>%
+  mutate(
+    model = factor(model, levels = model),
+    color_rank = row_number(),                 # 1 到 31 均匀分段映射
+    label_text = sprintf("%.4f", MCC)          # 规范4位小数显示
+  )
+
+# 3. 定义光谱渐变调色板（底部深紫/蓝 -> 青绿 -> 亮黄 -> 暖橙 -> 顶部玫红/深红）
+spectrum_palette <- c(
+  "#4A148C", # 底部 (Rank 1): 深紫
+  "#311B92", # 蓝紫
+  "#1A237E", # 深藏青
+  "#0D47A1", # 经典深蓝
+  "#0288D1", # 亮天蓝
+  "#0097A7", # 青蓝
+  "#00897B", # 湖绿
+  "#43A047", # 翠绿
+  "#7CB342", # 黄绿
+  "#C0CA33", # 浅黄绿
+  "#FDD835", # 明黄
+  "#FB8C00", # 暖橙
+  "#F4511E", # 橙红
+  "#E53935", # 鲜红
+  "#D81B60"  # 顶部 (Rank 31): 玫红/深红
+)
+
+# 计算坐标范围与边距缓冲
+min_mcc <- min(plot_data$MCC)
+max_mcc <- max(plot_data$MCC)
+x_lower <- ifelse(min_mcc < 0, floor(min_mcc * 10) / 10 - 0.05, 0)
+x_upper <- ceiling(max_mcc * 10) / 10 + 0.1
+
+# 4. 构建 ggplot2 图形
+p <- ggplot(plot_data, aes(x = model, y = MCC, fill = color_rank)) +
+  # 纵向浅灰虚线网格
+  geom_hline(yintercept = seq(x_lower, x_upper, by = 0.2), 
+             color = "#E0E0E0", linetype = "dashed", linewidth = 0.5) +
+  # 0 刻度实线基准
+  geom_hline(yintercept = 0, color = "#616161", linewidth = 0.6) +
+  
+  # 绘制带细黑描边的柱体
+  geom_col(width = 0.72, color = "black", linewidth = 0.45) +
+  
+  # 均质渐变色
+  scale_fill_gradientn(colors = spectrum_palette) +
+  
+  # 柱端数值标签（正负值自适应防重叠）
+  geom_text(
+    aes(
+      label = label_text,
+      hjust = ifelse(MCC >= 0, -0.15, 1.15)
+    ),
+    size = 3.2,
+    fontface = "plain",
+    family = "sans",
+    color = "black"
+  ) +
+  
+  # 翻转为横向柱状图，允许文字微幅延伸出边界
+  coord_flip(clip = "off") +
+  
+  # 坐标轴刻度与范围配置
+  scale_y_continuous(
+    limits = c(x_lower, x_upper),
+    breaks = seq(x_lower, x_upper, by = 0.2),
+    expand = expansion(mult = c(0.02, 0.05))
+  ) +
+  
+  # 标题与轴标签
+  labs(
+    title = expression(bold("B") * "   " * bold("Matthews Correlation Coefficient(MCC)")),
+    x = "Model",
+    y = "MCC Score"
+  ) +
+  
+  # Nature 期刊样式主题
+  theme_classic(base_size = 12) +
+  theme(
+    legend.position = "none",
+    plot.title = element_text(size = 13, face = "bold", hjust = 0, margin = margin(b = 12)),
+    axis.title.x = element_text(size = 11, face = "bold", margin = margin(t = 8)),
+    axis.title.y = element_text(size = 11, face = "bold", margin = margin(r = 6)),
+    axis.text.y = element_text(size = 9, color = "black", face = "plain"),
+    axis.text.x = element_text(size = 9.5, color = "black"),
+    axis.line = element_line(color = "black", linewidth = 0.6),
+    axis.ticks = element_line(color = "black", linewidth = 0.5),
+    plot.background = element_rect(fill = "white", color = NA),
+    panel.background = element_rect(fill = "white", color = NA),
+    plot.margin = margin(t = 15, r = 25, b = 15, l = 15)
+  )
+
+# 5. 渲染预览
+print(p)
+
+# 6. 保存为高质量出版级矢量 PDF 及 300 DPI PNG
+output_dir <- "C:/Users/Administrator/Downloads"
+ggsave(file.path(output_dir, "MCC_31Models_Gradient.pdf"), plot = p, width = 6.8, height = 9.2, device = cairo_pdf)
+ggsave(file.path(output_dir, "MCC_31Models_Gradient.png"), plot = p, width = 6.8, height = 9.2, dpi = 300)
