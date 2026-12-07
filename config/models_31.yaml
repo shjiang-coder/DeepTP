@@ -1,0 +1,199 @@
+# Registry of the 31 evaluated methods (30 comparators + DeepTp)
+# mapping: manuscript label -> feature family / implementation / reference key
+# reference keys resolve to Supplementary Materials/TableS8_30_model_literature_sources.csv
+# and to the bibliography of the manuscript.
+#
+# status:
+#   runnable       - this repository can retrain it from the fixed split
+#   external       - third-party tool/model, must be run outside this repo
+#   external-input - needs the authors' score file (not redistributable)
+
+- model: AAC_RF
+  feature: [AAC]
+  classifier: RandomForest
+  status: runnable
+  reference: Breiman 2001
+
+- model: AAC_SVM
+  feature: [AAC]
+  classifier: SVM
+  status: runnable
+  reference: Cortes 1995
+
+- model: DPC_RF
+  feature: [DPC]
+  classifier: RandomForest
+  status: runnable
+  reference: Breiman 2001
+
+- model: DPC_SVM
+  feature: [DPC]
+  classifier: SVM
+  status: runnable
+  reference: Cortes 1995
+
+- model: CKSAAP_RF
+  feature: [CKSAAP]
+  classifier: RandomForest
+  status: runnable
+  reference: Chen 2009
+
+- model: CKSAAP_SVM
+  feature: [CKSAAP]
+  classifier: SVM
+  status: runnable
+  reference: Chen 2009
+
+- model: CTD_RF
+  feature: [CTD]
+  classifier: RandomForest
+  status: runnable
+  reference: Dubchak 1995
+
+- model: CTD_SVM
+  feature: [CTD]
+  classifier: SVM
+  status: runnable
+  reference: Dubchak 1995
+
+- model: GAAC_RF
+  feature: [GAAC]
+  classifier: RandomForest
+  status: runnable
+  reference: iFeature
+
+- model: GAAC_SVM
+  feature: [GAAC]
+  classifier: SVM
+  status: runnable
+  reference: iFeature
+
+- model: PAAC_RF
+  feature: [PAAC]
+  classifier: RandomForest
+  status: runnable
+  reference: Chou 2001
+
+- model: PAAC_SVM
+  feature: [PAAC]
+  classifier: SVM
+  status: runnable
+  reference: Chou 2001
+
+- model: APAAC_RF
+  feature: [APAAC]
+  classifier: RandomForest
+  status: runnable
+  reference: Chou 2005
+
+- model: APAAC_SVM
+  feature: [APAAC]
+  classifier: SVM
+  status: runnable
+  reference: Chou 2005
+
+- model: PhysChem_RF
+  feature: [PhysChem]
+  classifier: RandomForest
+  status: runnable
+  reference: iFeature
+
+- model: PhysChem_SVM
+  feature: [PhysChem]
+  classifier: SVM
+  status: runnable
+  reference: iFeature
+
+- model: QSOrder_RF
+  feature: [QSOrder]
+  classifier: RandomForest
+  status: runnable
+  reference: Chou 2000
+
+- model: QSOrder_SVM
+  feature: [QSOrder]
+  classifier: SVM
+  status: runnable
+  reference: Chou 2000
+
+- model: AAC+DPC_RF
+  feature: [AAC, DPC]
+  classifier: RandomForest
+  status: runnable
+  reference: iFeature
+
+- model: AAC+DPC_SVM
+  feature: [AAC, DPC]
+  classifier: SVM
+  status: runnable
+  reference: iFeature
+
+- model: ESM2_t12_SVM
+  feature: [ESM2_t12_650M_layer12]
+  classifier: SVM
+  status: external
+  reference: Lin 2023
+  note: extract embeddings with fair-esm, then run SVM in pipeline/s05_benchmark.py
+
+- model: toxinpred2
+  feature: [external]
+  classifier: published model
+  status: external
+  reference: Sharma 2022
+
+- model: toxinpred3
+  feature: [external]
+  classifier: published model
+  status: external
+  reference: Rathore 2024
+
+- model: DeepTp
+  feature: [one-hot + position + length, CNN-BiGRU-attention]
+  classifier: DeepTp
+  status: runnable
+  reference: this study
+  note: pipeline/s03_train.py
+
+- model: RandomForest
+  feature: [one-hot encoder input]
+  classifier: RandomForest
+  status: runnable
+  reference: Breiman 2001
+  note: manuscript must state the input encoding used for these four baselines
+
+- model: LogisticRegression
+  feature: [one-hot encoder input]
+  classifier: LogisticRegression
+  status: runnable
+  reference: scikit-learn
+
+- model: SVM
+  feature: [one-hot encoder input]
+  classifier: SVM
+  status: runnable
+  reference: Cortes 1995
+
+- model: XGBoost
+  feature: [one-hot encoder input]
+  classifier: XGBoost
+  status: runnable
+  reference: Chen 2016
+
+- model: amp_evograd_avg
+  feature: [unspecified]
+  classifier: unspecified
+  status: external-input
+  reference: unresolved
+  note: no publication or implementation traceable; manuscript must document or drop it
+
+- model: AMPlify
+  feature: [external]
+  classifier: published model
+  status: external
+  reference: Li 2022
+
+- model: ToxPLTC
+  feature: [external]
+  classifier: published model
+  status: external
+  reference: Liang 2026

@@ -1,0 +1,25 @@
+{
+  "source_rows": 26217,
+  "unique_sequences": 26200,
+  "conflicting_sequences_dropped": 17,
+  "conflicting_rows_dropped": 34,
+  "retained_unique_sequences": 26183,
+  "seed": 42,
+  "splits": {
+    "train": {
+      "rows": 18329,
+      "label_0": 11435,
+      "label_1": 6894
+    },
+    "validation": {
+      "rows": 3927,
+      "label_0": 2450,
+      "label_1": 1477
+    },
+    "test": {
+      "rows": 3927,
+      "label_0": 2450,
+      "label_1": 1477
+    }
+  }
+}

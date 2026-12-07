@@ -1,0 +1,13 @@
+# Reproducibility pins - versions actually used for the reported results
+# (Windows 11, Python 3.12, no GPU required for the descriptor models)
+numpy==2.3.5
+pandas==3.0.1
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.14.0
+xgboost==3.4.1
+biopython==1.88          # required by deeptp_model/inference.py (Bio.SeqIO)
+PyYAML==6.0.3
+pytest==8.4.2
+# optional, only for ESM-2 embeddings (model 21)
+# fair-esm==2.0.0

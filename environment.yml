@@ -1,0 +1,17 @@
+name: deeptp
+channels:
+  - conda-forge
+  - pytorch
+dependencies:
+  - python=3.12
+  - numpy=2.3.5
+  - pandas=3.0.1
+  - scipy=1.18.1
+  - scikit-learn=1.9.1
+  - pytorch=2.14.0
+  - xgboost=3.4.1
+  - pyyaml=6.0.3
+  - pytest=8.4.2
+  - pip
+  - pip:
+      - biopython>=1.83

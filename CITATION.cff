@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the article and this repository."
+title: "DeepTp: reproducible pipeline for toxic-peptide prediction and proteome-scale prioritisation"
+type: software
+authors:
+  - family-names: Jiang
+    given-names: Shihe
+    affiliation: "Chengdu University of Traditional Chinese Medicine"
+  - family-names: Jia
+    given-names: Anqiang
+    affiliation: "Chengdu University of Traditional Chinese Medicine"
+license: MIT
+version: 1.0.0
+date-released: 2026-11-28
+repository-code: "https://github.com/shjiang-coder/DeepTP"
+keywords:
+  - toxic peptides
+  - deep learning
+  - virtual proteolysis
+  - venom
+  - scorpion proteome
+preferred-citation:
+  type: article
+  title: "DeepTp: a deep learning framework for toxic peptide identification and proteome-scale prioritisation"
+  authors:
+    - family-names: Jiang
+      given-names: Shihe
+    - family-names: Jia
+      given-names: Anqiang
+  journal: Cells
+  year: 2026
+  note: "Manuscript under review; update volume/pages/DOI on acceptance."

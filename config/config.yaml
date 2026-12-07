@@ -1,0 +1,53 @@
+# Reproduction configuration for DeepTp (Cells submission)
+# All relative paths are resolved against code/ (the repository root of this folder).
+
+project:
+  name: DeepTp
+  seed: 42                      # every stage uses this seed unless overridden
+  repeats: 3                    # manuscript reports mean +- SD over 3 runs
+
+paths:
+  dataset: deeptp_model/data/Toxin_nonToxin.csv        # headerless: sequence,label
+  split: deeptp_model/data/data_split_clean.csv        # row_index,split,label,sequence_hash
+  model_dir: deeptp_model                              # packaged train/predict/evaluate
+  proteome: data/raw/proteome.faa                      # Olivierus martensii, 19,355 proteins
+  workdir: work
+  results_dir: results
+  figures_dir: results/figures
+
+deeptp:
+  checkpoint: models/best_model_legacy.pth   # relative to model_dir
+  threshold: 0.592293   # screening threshold recorded in deeptp_training.log
+                            # benchmark MCC/AUROC use a fixed 0.50 (see docs/VERIFICATION.md)
+  epochs: 50
+  batch_size: 64
+  learning_rate: 0.0005
+  device: auto
+
+digestion:
+  enzymes: [Trypsin, Chymotrypsin, Pepsin, LysC, GluC]
+  min_length: 5
+  max_length: 100
+  cdhit_identity: 0.9
+  cdhit_word_length: 5
+  expected_fragments:            # Table S4 acceptance values
+    Trypsin: 250192
+    Chymotrypsin: 215792
+    Pepsin: 247108
+    LysC: 193813
+    GluC: 188945
+  expected_merged: 1095850   # sum over the five enzymes = Table S4 total
+  expected_dereplicated: 172838
+
+benchmark:
+  classifiers: [RF, SVM]
+  rf_estimators: 500
+  svm_kernel: rbf
+  feature_sets: [AAC, DPC, CKSAAP, CTD, GAAC, PAAC, APAAC, QSOrder, PhysChem, AAC+DPC]
+  external_tools: [toxinpred2, toxinpred3, AMPlify, ToxPLTC, ESM2_t12]
+
+figures:
+  rscript: Rscript            # R 4.6.2; see REPRODUCTION.md for package set
+  scripts_dir: .
+  dpi: 600
+  formats: [pdf, png]
